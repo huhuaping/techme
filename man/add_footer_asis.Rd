@@ -4,18 +4,24 @@
 \alias{add_footer_asis}
 \title{Add success footer information as whole part for the figure or table}
 \usage{
-add_footer_asis(note, source, pre_note = "注")
+add_footer_asis(note = NULL, source = NULL, pre_note = "注", sep = "\\n\\n")
 }
 \arguments{
-\item{note}{character, note text for figure or table.}
+\item{note}{character, note text for figure or table.
+Empty string, \code{NA}, or \code{NULL} omits the note paragraph.}
 
 \item{source}{character, source text for figure or table.
-Empty string or \code{NULL} omits the source line.}
+Empty string, \code{NA}, or \code{NULL} omits the source paragraph.}
 
 \item{pre_note}{character, prefix for note with default value.}
+
+\item{sep}{character, separator inserted between \code{note} and \code{source} when
+both are non-empty. Defaults to two newlines (two Markdown paragraphs),
+avoiding an extra blank paragraph in docx output.}
 }
 \value{
-invisible
+invisible character string of the formatted footer (or \code{NULL} when
+both \code{note} and \code{source} are empty).
 }
 \description{
 This function should be in the dependent code chunk (outside the code chunk of plot or kable)

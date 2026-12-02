@@ -35,13 +35,16 @@ add_footer_pure <- function(text, type = "note") {
 #'   and must set the chunk options "result= 'asis'".
 #'
 #' @param note character, note text for figure or table.
+#'   Empty string, `NA`, or `NULL` omits the note paragraph.
 #' @param source character, source text for figure or table.
-#'   Empty string or `NULL` omits the source line.
+#'   Empty string, `NA`, or `NULL` omits the source paragraph.
 #' @param pre_note character, prefix for note with default value.
+#' @param sep character, separator inserted between `note` and `source` when
+#'   both are non-empty. Defaults to two newlines (two Markdown paragraphs),
+#'   avoiding an extra blank paragraph in docx output.
 #'
-#' @importFrom stringr str_c
-#'
-#' @return invisible
+#' @return invisible character string of the formatted footer (or `NULL` when
+#'   both `note` and `source` are empty).
 #' @export add_footer_asis
 #'
 #' @examples
@@ -52,19 +55,40 @@ add_footer_pure <- function(text, type = "note") {
 #'  add_footer_asis(cap_note, cap_source)
 #' }
 #'
-add_footer_asis <- function(note, source, pre_note = "\u6ce8") {
-  has_txt <- function(x) {
-    !is.null(x) && length(x) >= 1L &&
-      nzchar(trimws(paste(as.character(x), collapse = "")))
+add_footer_asis <- function(note = NULL,
+                            source = NULL,
+                            pre_note = "\u6ce8",
+                            sep = "\n\n") {
+  # Collapse non-NA elements so vector or NA inputs degrade cleanly
+  as_text <- function(x) {
+    if (is.null(x) || length(x) == 0L) {
+      return("")
+    }
+    vals <- as.character(x)
+    vals <- vals[!is.na(vals)]
+    if (length(vals) == 0L) {
+      return("")
+    }
+    paste(vals, collapse = "")
   }
-  out <- stringr::str_c(
-    if (has_txt(note)) stringr::str_c("**", pre_note, "**\uff1a", note),
-    if (has_txt(note)) stringr::str_c("\n\n"),
-    if (has_txt(note)) stringr::str_c("\\newline"),
-    if (has_txt(note)) stringr::str_c("\n\n"),
-    if (has_txt(source)) stringr::str_c("**\u8d44\u6599\u6765\u6e90**\uff1a", source)
-  )
-  if (!is.null(out) && length(out) == 1L && !is.na(out) && nzchar(out)) {
-    cat(out, sep = "\n")
+  has_txt <- function(x) nzchar(trimws(x))
+
+  note_txt <- as_text(note)
+  source_txt <- as_text(source)
+
+  parts <- character(0)
+  if (has_txt(note_txt)) {
+    parts <- c(parts, paste0("**", pre_note, "**\uff1a", note_txt))
   }
+  if (has_txt(source_txt)) {
+    parts <- c(parts, paste0("**\u8d44\u6599\u6765\u6e90**\uff1a", source_txt))
+  }
+
+  if (length(parts) == 0L) {
+    return(invisible(NULL))
+  }
+
+  out <- paste(parts, collapse = sep)
+  cat(out, sep = "\n")
+  invisible(out)
 }
